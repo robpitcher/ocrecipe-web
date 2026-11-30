@@ -1,0 +1,62 @@
+name: Deploy Azure infrastructure
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - "scripts/search-bootstrap.mjs"
+      - "scripts/azure/search-schema.mjs"
+      - "scripts/package.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-azure-infrastructure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+
+      - run: npm ci --omit=dev --workspace @ocrecipe/deployment-scripts
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy infrastructure
+        env:
+          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AZURE_DEPLOYER_PRINCIPAL_ID: ${{ secrets.AZURE_DEPLOYER_PRINCIPAL_ID }}
+          OCRECIPE_ENVIRONMENT: ${{ vars.OCRECIPE_ENVIRONMENT }}
+          OCRECIPE_RESOURCE_SUFFIX: ${{ vars.OCRECIPE_RESOURCE_SUFFIX }}
+          OCRECIPE_ENTRA_CLIENT_ID: ${{ secrets.OCRECIPE_ENTRA_CLIENT_ID }}
+        run: >-
+          az deployment group create
+          --name ocrecipe
+          --resource-group "$AZURE_RESOURCE_GROUP"
+          --parameters infra/main.dev.bicepparam
+          --output none
+
+      - name: Create or update Search index
+        env:
+          OCRECIPE_ENVIRONMENT: ${{ vars.OCRECIPE_ENVIRONMENT }}
+          OCRECIPE_RESOURCE_SUFFIX: ${{ vars.OCRECIPE_RESOURCE_SUFFIX }}
+        run: >-
+          node scripts/search-bootstrap.mjs
+          "https://srch-ocrecipe-${OCRECIPE_ENVIRONMENT}-${OCRECIPE_RESOURCE_SUFFIX}.search.windows.net"

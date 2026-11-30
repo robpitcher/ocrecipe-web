@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T00:55:00.000Z",
+  "title": "Design System: Ocrecipe",
+  "extensions": {
+    "colorMeta": {
+      "forest-ink": {
+        "role": "primary",
+        "displayName": "Forest Ink",
+        "canonical": "#102f27",
+        "tonalRamp": ["#07120f", "#0a211a", "#102f27", "#245240", "#3d6f59", "#6c947f", "#adc3b7", "#e5eee9"]
+      },
+      "recipe-red": {
+        "role": "primary",
+        "displayName": "Recipe Red",
+        "canonical": "#b94b31",
+        "tonalRamp": ["#3c140c", "#682619", "#8f3826", "#b94b31", "#cc674d", "#df9682", "#efc2b4", "#fae8e1"]
+      },
+      "paper-light": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f5f2e9",
+        "tonalRamp": ["#29271f", "#555247", "#827e70", "#b8b29f", "#d9d2c0", "#f5f2e9", "#faf8f1", "#fffdf8"]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "#111b17",
+        "tonalRamp": ["#050807", "#0b120f", "#111b17", "#1a2821", "#2d4237", "#566c61", "#93a69c", "#dce8e1"]
+      },
+      "danger-dark": {
+        "role": "destructive",
+        "displayName": "Night Recipe Red",
+        "canonical": "#a84634",
+        "tonalRamp": ["#35100b", "#571f16", "#733020", "#a84634", "#c15f4b", "#d98e7e", "#edc0b6", "#f9e5df"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Ledger Display",
+        "purpose": "Route statements, recipe names, and section identity."
+      },
+      "body": {
+        "displayName": "Native Body",
+        "purpose": "Fast operational reading and controls."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-low",
+        "value": "0 5px 18px rgb(25 49 40 / 7%)",
+        "purpose": "Cards and small functional panels."
+      },
+      {
+        "name": "task-panel",
+        "value": "0 20px 56px rgb(20 49 39 / 14%)",
+        "purpose": "Primary route panels and major task surfaces."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "One authored arrival and purposeful state changes."
+      },
+      {
+        "name": "fast",
+        "value": "160ms",
+        "purpose": "Control hover, border, and focus response."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "68rem"
+      },
+      {
+        "name": "medium",
+        "value": "48rem"
+      },
+      {
+        "name": "small",
+        "value": "38rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Affirmative task action with compact corners and visible focus.",
+      "html": "<button class=\"ds-button-primary\">Search</button>",
+      "css": ".ds-button-primary{min-height:44px;padding:.68rem 1rem;border:1px solid var(--action-primary);border-radius:var(--radius-md);color:#fff;background:var(--action-primary);font:800 .82rem/1.1 system-ui,sans-serif;cursor:pointer;transition:background 160ms ease,transform 160ms ease}.ds-button-primary:hover{background:var(--action-primary-hover);transform:translateY(-1px)}.ds-button-primary:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}.ds-button-primary:active{transform:none}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action that stays legible on either appearance.",
+      "html": "<button class=\"ds-button-secondary\">Try again</button>",
+      "css": ".ds-button-secondary{min-height:44px;padding:.68rem 1rem;border:1px solid var(--border-strong);border-radius:var(--radius-md);color:var(--text-primary);background:var(--surface-raised);font:800 .82rem/1.1 system-ui,sans-serif;cursor:pointer}.ds-button-secondary:hover{background:var(--action-secondary-hover)}.ds-button-secondary:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "button-secondary",
+      "description": "Full-width search with a strong operational outline.",
+      "html": "<label class=\"ds-search\"><span>Search saved recipes</span><input placeholder=\"What are you craving?\"></label>",
+      "css": ".ds-search{display:grid;gap:.4rem;color:var(--text-primary);font:800 .78rem system-ui,sans-serif}.ds-search input{min-height:45px;padding:.72rem .9rem;border:1px solid var(--border-strong);border-radius:var(--radius-md);color:var(--text-primary);background:var(--surface-raised)}.ds-search input:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}.ds-search input::placeholder{color:var(--text-tertiary)}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "button-secondary",
+      "description": "Provenance and state label that combines text, border, and tone.",
+      "html": "<span class=\"ds-chip\">Private draft</span>",
+      "css": ".ds-chip{display:inline-flex;min-height:26px;align-items:center;padding:.28rem .55rem;border:1px solid rgb(36 75 58 / 12%);border-radius:999px;color:var(--success-text);background:var(--success-surface);font:850 .62rem/1 system-ui,sans-serif;letter-spacing:.065em;text-transform:uppercase}"
+    },
+    {
+      "name": "Recipe Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Image-led recipe entry with title, metadata, and provenance.",
+      "html": "<article class=\"ds-recipe-card\"><div class=\"ds-recipe-image\"></div><div class=\"ds-recipe-body\"><small>Dinner · 55 min</small><h2>Sunday Tomato Tart</h2><p>From E2E Local Fixture</p></div></article>",
+      "css": ".ds-recipe-card{overflow:hidden;border:1px solid var(--border-subtle);border-radius:var(--radius-lg);color:var(--text-primary);background:var(--surface-raised);box-shadow:var(--shadow-sm)}.ds-recipe-card:hover{box-shadow:0 24px 48px rgb(0 0 0 / 20%)}.ds-recipe-image{aspect-ratio:3/2;background:var(--art-fallback-ground)}.ds-recipe-body{padding:1.1rem 1.15rem}.ds-recipe-body h2{margin:.7rem 0;color:var(--text-strong);font:600 1.55rem/1.1 var(--font-display)}.ds-recipe-body small,.ds-recipe-body p{color:var(--text-secondary);font-family:system-ui,sans-serif}"
+    },
+    {
+      "name": "Primary Navigation",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Familiar compact navigation with a durable active indicator.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" href=\"#\">Home</a><a href=\"#\">All recipes</a><a href=\"#\">My drafts</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2rem;font:700 .88rem system-ui,sans-serif}.ds-nav a{min-height:44px;padding:.25rem .1rem;color:var(--text-secondary);text-decoration:none;border-bottom:2px solid transparent}.ds-nav a:hover,.ds-nav .ds-active{color:var(--text-strong);border-bottom-color:var(--action-primary)}.ds-nav a:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kitchen Ledger",
+    "overview": "Ocrecipe is a working archive for recipes that already matter. The interface uses a confident ledger frame, compact archival labels, image-first entries, and restrained warmth to make the collection feel personal without turning it into a scrapbook. Light and dark are complete readings of the same system, with low-glare night surfaces and original-color recipe photography.",
+    "keyCharacteristics": [
+      "Mobile-first search and action hierarchy",
+      "One semantic token layer shared by every route",
+      "Archival labels and firm geometry",
+      "Complete interaction state coverage"
+    ],
+    "rules": [
+      {
+        "name": "The Daylight-to-Night Rule",
+        "body": "Never invert a full page or a recipe image. Theme surfaces, text, borders, controls, art, focus, and browser chrome as one coherent system.",
+        "section": "colors"
+      },
+      {
+        "name": "The Task Before Ornament Rule",
+        "body": "A display heading may set the atmosphere, but it must not push the route's primary control below a reasonable first mobile screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Functional Border Rule",
+        "body": "Use a border to clarify interaction or group meaning, never to decorate an otherwise complete rectangle.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do let OS appearance selection update the entire system automatically.",
+      "Do keep search, Add, resume, or save near the task's main reading path.",
+      "Do preserve original recipe images and use theme-aware placeholders.",
+      "Do validate 320px, 375px, 768px, and 1440px layouts."
+    ],
+    "donts": [
+      "Don't change product copy, routes, or OCR/draft/publish behavior as visual polish.",
+      "Don't add a manual theme toggle without a separate product decision.",
+      "Don't introduce a route-local color that has no semantic role.",
+      "Don't claim dark-mode accessibility from one screenshot or automation alone."
+    ]
+  }
+}

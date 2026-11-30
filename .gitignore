@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+.copilot-tracking/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+playwright-report/
+test-results/
+.ocrecipe-deploy-*/

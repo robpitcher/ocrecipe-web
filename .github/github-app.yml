@@ -1,0 +1,10 @@
+scripts:
+  - name: Install dependencies
+    command: npm ci
+    triggers:
+      - session.create
+  - name: Run local web app
+    command: npm run dev:e2e
+
+server_ready_pattern: '(?i)OCRECIPE_READY:\s+(https?://\S+)'
+auto_open_in_browser: true

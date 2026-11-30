@@ -1,0 +1,13 @@
+{
+  "name": "@ocrecipe/deployment-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test bootstrap-azure.test.mjs azure/workflow-paths.test.mjs search-bootstrap.test.mjs template-issues/import.test.mjs"
+  },
+  "dependencies": {
+    "@azure/identity": "4.14.1",
+    "@azure/search-documents": "13.1.0"
+  }
+}
