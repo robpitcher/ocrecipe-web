@@ -24,6 +24,19 @@ an Azure deployment and configuration. Stop the servers with `Ctrl+C`.
 For regular development, `npm run dev` starts Express and Vite independently;
 Azure-backed operations still require service configuration.
 
+## Check your changes
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+The browser tests start their own fixture-auth server. If Chromium is missing,
+install it with `npx playwright install chromium`.
+
 ## Architecture
 
 In Azure, App Service runs the Express API and serves the React frontend.
@@ -49,67 +62,35 @@ Images are served through the app from private Blob storage. See the
 Azure resources incur charges. Before starting, review the prerequisites,
 permissions, quotas, costs, and limitations in the
 [deployment and operations guide](docs/operations.md). You need Bash, Node.js,
-npm, Azure CLI with Bicep, GitHub CLI, and access to an Azure subscription and
-Microsoft Entra tenant. Windows users can use Git Bash or WSL.
+npm, Azure CLI with [Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview),
+GitHub CLI, and access to an Azure subscription and Microsoft Entra tenant.
+Windows users can use Git Bash or WSL.
 
-1. On the source repository's GitHub page, select **Use this template** and
-   **Create a new repository** in your account or organization. Use `main`
-   as the default branch, enable Issues and Actions, clone the new repository,
-   and work from its root.
-2. Seed the initial issues: in **Actions**, select **Import template issues**,
-   choose **Run workflow**, and select `create`. The workflow must be on the
-   default branch and Actions must be allowed to grant it `issues: write`.
-   Repository write access is required. To inspect the changes first, run the
-   default `preview` mode before the `create` run.
-3. Sign in with `az login` and `gh auth login`, select the intended Azure
-   subscription with `az account set --subscription <subscription-name-or-id>`,
-   and install Bicep with `az bicep install`. Ensure GitHub CLI is authenticated
-   to the new repository.
-4. If needed, update `resourceGroupName` in `infra/main.dev.bicepparam`.
-   The defaults are `rg-ocrecipe-dev` and the `dev` deployment environment.
-   Both deployment workflows explicitly target the `dev` GitHub environment;
-   changing `deploymentEnvironment` also requires updating the workflows and
-   OIDC configuration as described in the operations guide. Commit and push
-   any configuration changes to `main` before running the workflows. A push
-   affecting deployment paths can trigger a deployment before bootstrap is
-   finished; wait until bootstrap completes before rerunning a failed workflow.
-5. Run the one-time bootstrap from the repository root:
+1. Select **Use this template** on GitHub, create a repository with `main` as
+   the default branch, enable Issues and Actions, and clone it.
+2. Sign in with `az login` and `gh auth login`, and select the intended
+   subscription with `az account set --subscription <subscription-name-or-id>`.
+3. If needed, update `resourceGroupName` in `infra/main.dev.bicepparam` and
+   commit and push the change. The defaults are `rg-ocrecipe-dev` and the
+   `dev` deployment environment. Changing the environment also requires
+   workflow and OIDC changes; see the operations guide.
+4. Run the one-time bootstrap from the repository root:
 
    ```sh
    bash scripts/bootstrap-azure.sh
    ```
 
-   It provisions the Azure environment and configures the GitHub environment,
-   secrets, and variables. It uses the active Azure subscription and tenant and
-   the current checkout's GitHub repository. Inspect any existing app
-   registration before reuse; bootstrap is not a general migration tool.
-6. In **Actions**, run **Deploy Azure infrastructure** to initialize the Search
-   index, then run **Deploy Azure application**. Open the App Service URL shown
-   in Azure. Public recipes can be browsed anonymously; authenticated users can
-   create recipes and manage their own. See the operations guide for the current
-   deployment's sign-in requirements.
+   Bootstrap uses the active Azure subscription and tenant and configures the
+   current checkout's GitHub repository. See the operations guide before
+   reusing an existing app registration.
+5. In **Actions**, run **Deploy Azure infrastructure**, then **Deploy Azure
+   application**. Open the App Service URL shown in Azure. If a deployment
+   started before bootstrap finished, rerun it after bootstrap completes.
 
-GitHub does not copy issues from a template. The import uses a fixed snapshot
-of 14 issues, including an SRE agent implementation task, and does not sync with
-the source repository. Reruns skip issues whose title, description, and labels
-match; conflicting or duplicate titles
-stop the import. A renamed issue may be duplicated. After an interrupted run,
-inspect partial changes and run `preview` before retrying. Existing labels are
-reused without changes, and issues created by the workflow's `GITHUB_TOKEN` do
-not trigger ordinary `issues`-event workflows.
-
-## Check your changes
-
-```sh
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
-```
-
-The browser tests start their own fixture-auth server. If Chromium is missing,
-install it with `npx playwright install chromium`.
+To seed the template's issues, run **Import template issues** in Actions:
+use `preview` first, then `create`. The workflow requires repository write
+access and `issues: write` permission. It imports a fixed snapshot, not a live
+sync; inspect partial changes before retrying an interrupted run.
 
 ## Project structure
 
