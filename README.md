@@ -56,11 +56,11 @@ Microsoft Entra tenant. Windows users can use Git Bash or WSL.
    **Create a new repository** in your account or organization. Use `main`
    as the default branch, enable Issues and Actions, clone the new repository,
    and work from its root.
-2. Seed the initial issues: in **Actions**, select **Import template issues**,
-   choose **Run workflow**, and select `create`. The workflow must be on the
+2. Seed the initial issues: in **Actions**, select **Generate template issues**
+   and choose **Run workflow**. The workflow must be on the
    default branch and Actions must be allowed to grant it `issues: write`.
-   Repository write access is required. To inspect the changes first, run the
-   default `preview` mode before the `create` run.
+   Repository write access is required. Running the workflow creates the issues
+   immediately; there is no preview mode.
 3. Sign in with `az login` and `gh auth login`, select the intended Azure
    subscription with `az account set --subscription <subscription-name-or-id>`,
    and install Bicep with `az bicep install`. Ensure GitHub CLI is authenticated
@@ -89,12 +89,13 @@ Microsoft Entra tenant. Windows users can use Git Bash or WSL.
    create recipes and manage their own. See the operations guide for the current
    deployment's sign-in requirements.
 
-GitHub does not copy issues from a template. The import uses a fixed snapshot
+GitHub does not copy issues from a template. The generator uses a fixed snapshot
 of 14 issues, including an SRE agent implementation task, and does not sync with
-the source repository. Reruns skip issues whose title, description, and labels
-match; conflicting or duplicate titles
-stop the import. A renamed issue may be duplicated. After an interrupted run,
-inspect partial changes and run `preview` before retrying. Existing labels are
+the source repository. Reruns skip a snapshot issue only when an open issue has
+the exact same title, regardless of its description or labels. Closed issues
+are ignored, so their snapshot issues are recreated. A renamed issue may be
+duplicated. After an interrupted run, inspect partial changes before retrying.
+Existing labels are
 reused without changes, and issues created by the workflow's `GITHUB_TOKEN` do
 not trigger ordinary `issues`-event workflows.
 

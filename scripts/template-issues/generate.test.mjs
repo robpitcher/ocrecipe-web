@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { createGitHubApi, importSnapshot } from "./import.mjs";
+import { createGitHubApi, generateSnapshot } from "./generate.mjs";
 
 const bug = { name: "bug", color: "d73a4a", description: "Something isn't working" };
 const enhancement = { name: "enhancement", color: "a2eeef", description: "New feature or request" };
@@ -50,8 +50,10 @@ function fakeGitHub({ labels = [], issues = [] } = {}) {
 
     if (request.method === "GET" && (route === "/labels" || route === "/issues")) {
       assert.equal(url.searchParams.get("per_page"), "100");
-      if (route === "/issues") assert.equal(url.searchParams.get("state"), "all");
-      const records = route === "/labels" ? state.labels : state.issues;
+      if (route === "/issues") assert.equal(url.searchParams.get("state"), "open");
+      const records = route === "/labels"
+        ? state.labels
+        : state.issues.filter((issue) => issue.state === "open");
       const start = (request.page - 1) * 100;
       return json(records.slice(start, start + 100));
     }
@@ -93,16 +95,15 @@ function fakeGitHub({ labels = [], issues = [] } = {}) {
   };
 }
 
-function runImport(api, { snapshot = sample, mode = "create" } = {}) {
+function runGeneration(api, { snapshot = sample } = {}) {
   const waits = [];
   const messages = [];
   return {
     waits,
     messages,
-    result: importSnapshot({
+    result: generateSnapshot({
       api,
       snapshot,
-      mode,
       wait: async (ms) => { waits.push(ms); },
       log: (message) => { messages.push(message); }
     })
@@ -138,10 +139,10 @@ test("an already-seeded repository receives the SRE task once", async () => {
     title: issue.title,
     body: issue.body,
     labels: issue.labels.map((name) => ({ name })),
-    state: "closed"
+    state: "open"
   }));
   const { state, api } = fakeGitHub({ labels: snapshot.labels, issues: existing });
-  const result = await runImport(api, { snapshot }).result;
+  const result = await runGeneration(api, { snapshot }).result;
   assert.equal(result.created.length, 1);
   const sre = snapshot.issues.find(({ id }) => id === "source-56");
   assert.deepEqual(writes(state).map(({ body }) => body), [{
@@ -150,28 +151,16 @@ test("an already-seeded repository receives the SRE task once", async () => {
     labels: sre.labels
   }]);
 
-  const repeated = await runImport(api, { snapshot }).result;
+  const repeated = await runGeneration(api, { snapshot }).result;
   assert.equal(repeated.created.length, 0);
   assert.equal(repeated.skipped.length, snapshot.issues.length);
   assert.equal(writes(state).length, 1);
 });
 
-test("preview reports planned changes without posting labels, issues, or comments", async () => {
-  const { state, api } = fakeGitHub();
-  const run = runImport(api, { mode: "preview" });
-  const result = await run.result;
-
-  assert.equal(result.pending.length, 2);
-  assert.equal(result.missingLabels.length, 2);
-  assert.equal(writes(state).length, 0);
-  assert.deepEqual(run.waits, []);
-  assert.ok(run.messages.some((message) => message.includes("Preview: 2 issue(s)")));
-});
-
 test("creation reuses labels, verifies returned labels, and paces mutations", async () => {
   const existing = { name: "Bug", color: "123456", description: "Keep this metadata" };
   const { state, api } = fakeGitHub({ labels: [existing] });
-  const run = runImport(api);
+  const run = runGeneration(api);
   const result = await run.result;
 
   assert.equal(result.created.length, 2);
@@ -188,98 +177,111 @@ test("creation reuses labels, verifies returned labels, and paces mutations", as
 
   state.issues[0].state = "closed";
   const before = writes(state).length;
-  const repeated = await runImport(api).result;
-  assert.equal(repeated.skipped.length, 2);
-  assert.equal(repeated.created.length, 0);
-  assert.equal(writes(state).length, before);
+  const repeated = await runGeneration(api).result;
+  assert.equal(repeated.skipped.length, 1);
+  assert.equal(repeated.created.length, 1);
+  assert.equal(writes(state).length, before + 1);
+  assert.equal(state.issues[0].state, "closed");
+  assert.equal(state.issues[2].title, "First issue");
 });
 
-test("same-title body, label, and duplicate conflicts stop all writes", async () => {
+test("open exact-title matches skip regardless of body, labels, or duplicate titles", async () => {
   const { state, api } = fakeGitHub({
     issues: [
-      { number: 1, title: "First issue", body: "Edited", labels: [{ name: "bug" }] },
-      { number: 2, title: "Second issue", body: "Second body", labels: [{ name: "bug" }] },
-      { number: 3, title: "Second issue", body: "Second body", labels: [{ name: "enhancement" }] }
+      { number: 1, title: "First issue", body: "Edited", labels: [], state: "open" },
+      { number: 2, title: "First issue", body: null, labels: [{ name: "enhancement" }], state: "open" },
+      { number: 3, title: "First issue", body: "Closed", labels: [], state: "closed" }
     ]
   });
-  await assert.rejects(runImport(api).result, (error) => {
-    assert.match(error.message, /before any writes/u);
-    assert.match(error.message, /issue #1 has a different body or labels/u);
-    assert.match(error.message, /multiple matching titles \(#2, #3\)/u);
-    return true;
-  });
-  assert.deepEqual(writes(state), []);
-
-  state.issues = [{ number: 2, title: "Second issue", body: "Second body", labels: [{ name: "bug" }] }];
-  await assert.rejects(runImport(api).result, /issue #2 has a different body or labels/u);
-  assert.deepEqual(writes(state), []);
+  const originalIssues = structuredClone(state.issues);
+  const result = await runGeneration(api).result;
+  assert.deepEqual(result.skipped.map(({ issue }) => issue.id), ["a"]);
+  assert.equal(result.created.length, 1);
+  assert.deepEqual(state.issues.slice(0, 3), originalIssues);
+  assert.deepEqual(writes(state).map(({ route, body }) => [route, body]), [
+    ["/labels", enhancement],
+    ["/issues", { title: "Second issue", body: "Second body", labels: ["enhancement"] }]
+  ]);
 });
 
-test("pagination includes closed matches and excludes pull requests with the same title", async () => {
+test("closed matches and non-exact open titles do not prevent creation", async () => {
+  const { state, api } = fakeGitHub({
+    labels: [bug, enhancement],
+    issues: [
+      { number: 1, title: "First issue", body: "Edited", labels: [], state: "closed" },
+      { number: 2, title: "First issue", body: null, labels: [], state: "closed" },
+      { number: 3, title: "first issue", body: "First body", labels: ["bug"], state: "open" },
+      { number: 4, title: "Second issue ", body: "Second body", labels: ["enhancement"], state: "open" }
+    ]
+  });
+  const result = await runGeneration(api).result;
+  assert.equal(result.skipped.length, 0);
+  assert.equal(result.created.length, 2);
+  assert.deepEqual(state.issues.slice(4).map(({ title }) => title), ["First issue", "Second issue"]);
+});
+
+test("pagination finds open matches and excludes pull requests with the same title", async () => {
   const decoys = Array.from({ length: 99 }, (_, index) => ({
-    number: index + 2, title: `Other ${index}`, body: null, labels: []
+    number: index + 2, title: `Other ${index}`, body: null, labels: [], state: "open"
   }));
   const existing = [
-    { number: 1, title: "First issue", body: "A pull request", labels: [], pull_request: {} },
+    { number: 1, title: "Second issue", body: "A pull request", labels: [], pull_request: {}, state: "open" },
     ...decoys,
-    { number: 101, title: "First issue", body: "First body", labels: [{ name: "bug" }], state: "closed" }
+    { number: 101, title: "First issue", body: "Edited", labels: [], state: "open" }
   ];
   const labels = [
     ...Array.from({ length: 100 }, (_, index) => ({ name: `other-${index}` })),
-    bug
+    bug,
+    enhancement
   ];
   const { state, api } = fakeGitHub({ labels, issues: existing });
-  const snapshot = { version: 1, labels: [bug], issues: [sample.issues[0]] };
-  const result = await runImport(api, { snapshot }).result;
+  const result = await runGeneration(api).result;
 
   assert.deepEqual(result.skipped.map(({ number }) => number), [101]);
-  assert.equal(writes(state).length, 0);
-  assert.deepEqual(state.requests.map(({ route, page }) => [route, page]), [
+  assert.equal(result.created.length, 1);
+  assert.equal(state.issues.at(-1).title, "Second issue");
+  assert.deepEqual(state.requests.filter(({ method }) => method === "GET").map(({ route, page }) => [route, page]), [
     ["/labels", 1], ["/labels", 2], ["/issues", 1], ["/issues", 2]
   ]);
 });
 
-test("an ambiguous failed response is reconciled on preview and rerun", async () => {
+test("an ambiguous failed response is reconciled on rerun", async () => {
   const { state, api } = fakeGitHub({ labels: [bug, enhancement] });
   state.failAfterNextIssue = true;
-  await assert.rejects(runImport(api).result, /failed request may still have created a record/u);
+  await assert.rejects(runGeneration(api).result, /failed request may still have created a record/u);
   assert.equal(state.issues.length, 1);
 
-  const preview = await runImport(api, { mode: "preview" }).result;
-  assert.deepEqual(preview.skipped.map(({ issue }) => issue.id), ["a"]);
-  assert.deepEqual(preview.pending.map(({ id }) => id), ["b"]);
-  const result = await runImport(api).result;
+  const result = await runGeneration(api).result;
+  assert.deepEqual(result.skipped.map(({ issue }) => issue.id), ["a"]);
+  assert.deepEqual(result.pending.map(({ id }) => id), ["b"]);
   assert.equal(result.created.length, 1);
   assert.deepEqual(state.issues.map(({ title }) => title), ["First issue", "Second issue"]);
 });
 
-test("a missing assigned label is reported, blocks a rerun, and can be repaired", async () => {
+test("a missing assigned label is reported but its open issue is skipped on rerun", async () => {
   const { state, api } = fakeGitHub({ labels: [bug, enhancement] });
   state.dropNextIssueLabels = true;
-  await assert.rejects(runImport(api).result, /Issue #101 was created without the requested labels/u);
+  await assert.rejects(runGeneration(api).result, /Issue #101 was created without the requested labels/u);
   const previousWrites = writes(state).length;
-  await assert.rejects(runImport(api).result, /issue #101 has a different body or labels/u);
-  assert.equal(writes(state).length, previousWrites);
-
-  state.issues[0].labels = [{ name: "bug" }];
-  const result = await runImport(api).result;
+  const result = await runGeneration(api).result;
   assert.deepEqual(result.skipped.map(({ number }) => number), [101]);
   assert.equal(result.created.length, 1);
+  assert.equal(writes(state).length, previousWrites + 1);
+  assert.deepEqual(state.issues[0].labels, []);
 });
 
 test("API failures and invalid input fail visibly without exposing tokens or writing", async () => {
   const { state, api } = fakeGitHub();
   state.failNextRequest = { status: 403, body: { message: "fake-token should not appear" } };
-  await assert.rejects(runImport(api).result, (error) => {
+  await assert.rejects(runGeneration(api).result, (error) => {
     assert.match(error.message, /GET \/labels failed with HTTP 403/u);
     assert.doesNotMatch(error.message, /fake-token/u);
     return true;
   });
   assert.deepEqual(writes(state), []);
   const requestCount = state.requests.length;
-  await assert.rejects(runImport(api, { mode: "unexpected" }).result, /preview or create/u);
   await assert.rejects(
-    runImport(api, { snapshot: { ...sample, issues: [sample.issues[0], sample.issues[0]] } }).result,
+    runGeneration(api, { snapshot: { ...sample, issues: [sample.issues[0], sample.issues[0]] } }).result,
     /repeats an issue ID or title/u
   );
   assert.equal(state.requests.length, requestCount);
