@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test bootstrap-azure.test.mjs azure/workflow-paths.test.mjs search-bootstrap.test.mjs template-issues/import.test.mjs"
+    "test": "node --test bootstrap-azure.test.mjs azure/workflow-paths.test.mjs search-bootstrap.test.mjs template-issues/generate.test.mjs"
   },
   "dependencies": {
     "@azure/identity": "4.14.1",
