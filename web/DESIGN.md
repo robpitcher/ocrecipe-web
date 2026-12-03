@@ -152,6 +152,10 @@ desktop proportions on phones.
   layouts stack.
 - At 48rem and below, the global header becomes a compact two-row shell, the
   home artwork yields to the task, and complex layouts collapse vertically.
+- Above 48rem, both home experiences use the shell's width: heading and search
+  occupy the left column, with the photo-to-draft demo filling the right column.
+  On smaller screens, guests retain the story-first order and members retain
+  search before the demo.
 - At 38rem and below, forms, buttons, filters, facts, and action groups become
   full-width or single-column without horizontal scrolling.
 - 320 CSS px is the minimum supported test width.

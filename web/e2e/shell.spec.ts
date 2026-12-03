@@ -249,6 +249,73 @@ test("home keeps navigation and controls usable across screen widths", async ({
   }
 });
 
+test("home fills desktop columns and preserves mobile ordering for guests and members", async ({
+  page
+}, testInfo) => {
+  await page.route("**/api/recipes/featured?**", async (route) => {
+    await fulfillJson(route, { items: [] });
+  });
+
+  for (const canManage of [false, true]) {
+    await page.route("**/api/auth/session", async (route) => {
+      await fulfillJson(route, {
+        user: canManage ? {
+          objectId: "11111111-1111-4111-8111-111111111111",
+          displayName: "E2E Local Fixture"
+        } : null
+      });
+    });
+
+    for (const width of [320, 375, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        await page.goto("/");
+        const hero = page.locator(canManage ? ".home-hero--member" : ".home-hero--guest");
+        await expect(hero).toBeVisible();
+        const elements = [
+          hero,
+          hero.locator(".home-hero__copy"),
+          hero.locator(".home-hero__actions"),
+          hero.locator(".recipe-photo-demo")
+        ];
+        const boxes = await Promise.all(elements.map((element) => element.boundingBox()));
+        const [heroBox, copy, actions, demo] = boxes;
+        if (!heroBox || !copy || !actions || !demo) {
+          throw new Error("Home layout must contain visible copy, actions, and demo.");
+        }
+
+        if (width > 768) {
+          expect(demo.x).toBeGreaterThanOrEqual(copy.x + copy.width);
+          expect(copy.width).toBeGreaterThanOrEqual(heroBox.width * 0.4);
+          expect(demo.width).toBeGreaterThanOrEqual(heroBox.width * 0.4);
+          expect(actions.x).toBe(copy.x);
+          expect(actions.y).toBeLessThan(demo.y + demo.height);
+          const search = await page.getByRole("search").boundingBox();
+          expect(search).not.toBeNull();
+          expect(search!.width).toBeGreaterThanOrEqual(actions.width * 0.95);
+          expect(search!.y + search!.height).toBeLessThan(900);
+        } else {
+          expect(copy.y + copy.height).toBeLessThanOrEqual(canManage ? actions.y : demo.y);
+          expect(canManage ? actions.y + actions.height : demo.y + demo.height)
+            .toBeLessThanOrEqual(canManage ? demo.y : actions.y);
+        }
+        expect(await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth
+        )).toBe(false);
+
+        if (width === 375 || width === 1440) {
+          await page.screenshot({
+            path: testInfo.outputPath(`home-${canManage ? "member" : "guest"}-${width}-${colorScheme}.png`),
+            fullPage: true
+          });
+        }
+      }
+    }
+    await page.unroute("**/api/auth/session");
+  }
+});
+
 test("the GitHub link preserves the browser warning for an unsaved upload", async ({
   page
 }) => {
