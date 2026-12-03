@@ -10,56 +10,13 @@ function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function labelKey(name) {
-  return name.toLowerCase();
-}
-
-function labelNames(labels) {
-  if (!Array.isArray(labels)) {
-    throw new Error("GitHub returned an invalid issue label list.");
-  }
-  return labels.map((label) => {
-    const name = typeof label === "string" ? label : label?.name;
-    if (typeof name !== "string" || name.length === 0) {
-      throw new Error("GitHub returned an invalid issue label.");
-    }
-    return name;
-  });
-}
-
-function sameLabels(left, right) {
-  const normalize = (names) => names.map(labelKey).sort();
-  return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right));
-}
-
 function validateSnapshot(snapshot) {
   if (
     !isRecord(snapshot) ||
     snapshot.version !== 1 ||
-    !Array.isArray(snapshot.labels) ||
     !Array.isArray(snapshot.issues)
   ) {
     throw new Error("The issue snapshot has an invalid format or version.");
-  }
-
-  const labels = new Set();
-  for (const label of snapshot.labels) {
-    if (
-      !isRecord(label) ||
-      typeof label.name !== "string" ||
-      label.name.trim() !== label.name ||
-      label.name.length === 0 ||
-      typeof label.color !== "string" ||
-      !/^[0-9a-f]{6}$/iu.test(label.color) ||
-      typeof label.description !== "string"
-    ) {
-      throw new Error("The issue snapshot contains an invalid label.");
-    }
-    const key = labelKey(label.name);
-    if (labels.has(key)) {
-      throw new Error(`The issue snapshot repeats the label ${label.name}.`);
-    }
-    labels.add(key);
   }
 
   const ids = new Set();
@@ -71,18 +28,12 @@ function validateSnapshot(snapshot) {
       issue.id.length === 0 ||
       typeof issue.title !== "string" ||
       issue.title.trim().length === 0 ||
-      typeof issue.body !== "string" ||
-      !Array.isArray(issue.labels) ||
-      issue.labels.some((name) => typeof name !== "string" || !labels.has(labelKey(name)))
+      typeof issue.body !== "string"
     ) {
-      throw new Error("The issue snapshot contains an invalid issue or label reference.");
+      throw new Error("The issue snapshot contains an invalid issue.");
     }
     if (ids.has(issue.id) || titles.has(issue.title)) {
       throw new Error(`The issue snapshot repeats an issue ID or title: ${issue.title}`);
-    }
-    const assigned = issue.labels.map(labelKey);
-    if (new Set(assigned).size !== assigned.length) {
-      throw new Error(`The issue snapshot repeats a label on ${issue.title}.`);
     }
     ids.add(issue.id);
     titles.add(issue.title);
@@ -168,9 +119,7 @@ export function createGitHubApi({ token, repository, apiUrl, fetchImpl = fetch }
   }
 
   return {
-    listLabels: () => list("/labels"),
     listIssues: () => list("/issues", "state=open"),
-    createLabel: (label) => request("POST", "/labels", label),
     createIssue: (issue) => request("POST", "/issues", issue)
   };
 }
@@ -188,15 +137,6 @@ export async function generateSnapshot({
   log = console.log
 }) {
   validateSnapshot(snapshot);
-
-  const existingLabels = await api.listLabels();
-  const labelsByName = new Map();
-  for (const label of existingLabels) {
-    if (!isRecord(label) || typeof label.name !== "string" || label.name.length === 0) {
-      throw new Error("GitHub returned an invalid repository label.");
-    }
-    labelsByName.set(labelKey(label.name), label.name);
-  }
 
   const existingIssues = await api.listIssues();
   const issuesByTitle = new Map();
@@ -225,19 +165,13 @@ export async function generateSnapshot({
     }
   }
 
-  const neededLabels = new Set(pending.flatMap((issue) => issue.labels.map(labelKey)));
-  const missingLabels = snapshot.labels.filter(
-    (label) => neededLabels.has(labelKey(label.name)) && !labelsByName.has(labelKey(label.name))
-  );
   for (const { issue, number } of skipped) {
     log(`Skip existing issue #${number}: ${issue.title}`);
   }
-  for (const label of missingLabels) log(`Create label: ${label.name}`);
-  for (const issue of pending) log(`Create issue: ${issue.title} [${issue.labels.join(", ")}]`);
-  log(`Generate: ${pending.length} issue(s) to create, ${skipped.length} to skip, ${missingLabels.length} label(s) to create.`);
+  for (const issue of pending) log(`Create issue: ${issue.title}`);
+  log(`Generate: ${pending.length} issue(s) to create, ${skipped.length} to skip.`);
 
   const created = [];
-  let createdLabelCount = 0;
   let mutationAttempted = false;
   async function mutate(operation) {
     if (mutationAttempted) await wait(mutationDelayMs);
@@ -246,45 +180,27 @@ export async function generateSnapshot({
   }
 
   try {
-    for (const label of missingLabels) {
-      const result = await mutate(() => api.createLabel(label));
-      if (!isRecord(result) || typeof result.name !== "string" || labelKey(result.name) !== labelKey(label.name)) {
-        throw new Error(`GitHub did not confirm creation of label ${label.name}.`);
-      }
-      labelsByName.set(labelKey(result.name), result.name);
-      createdLabelCount += 1;
-    }
     for (const issue of pending) {
       const result = await mutate(() => api.createIssue({
         title: issue.title,
-        body: issue.body,
-        labels: issue.labels.map((name) => labelsByName.get(labelKey(name)))
+        body: issue.body
       }));
       if (!isRecord(result) || !Number.isSafeInteger(result.number) || result.number < 1) {
         throw new Error(`GitHub did not confirm the number of the created issue ${issue.title}.`);
       }
       created.push(result.number);
-      let assignedLabels;
-      try {
-        assignedLabels = labelNames(result.labels);
-      } catch {
-        throw new Error(`Issue #${result.number} was created, but GitHub did not confirm its labels; inspect them before retrying.`);
-      }
-      if (!sameLabels(assignedLabels, issue.labels)) {
-        throw new Error(`Issue #${result.number} was created without the requested labels; fix its labels before retrying.`);
-      }
       log(`Created issue #${result.number}: ${issue.title}`);
     }
   } catch (error) {
     const detail = error instanceof Error ? error.message : "An unexpected error occurred.";
     throw new Error(
-      `Generation stopped after ${created.length} confirmed issue creation(s) and ${createdLabelCount} confirmed label creation(s). ` +
+      `Generation stopped after ${created.length} confirmed issue creation(s). ` +
       `${detail} A failed request may still have created a record. Inspect the repository and resolve any incomplete issue before retrying.`
     );
   }
 
   log(`Generation complete: ${created.length} issue(s) created, ${skipped.length} skipped.`);
-  return { pending, skipped, missingLabels, created };
+  return { pending, skipped, created };
 }
 
 async function main() {
