@@ -87,10 +87,10 @@ Windows users can use Git Bash or WSL.
    application**. Open the App Service URL shown in Azure. If a deployment
    started before bootstrap finished, rerun it after bootstrap completes.
 
-To seed the template's issues, run **Import template issues** in Actions:
-use `preview` first, then `create`. The workflow requires repository write
-access and `issues: write` permission. It imports a fixed snapshot, not a live
-sync; inspect partial changes before retrying an interrupted run.
+To seed the template's issues, run **Generate template issues** in Actions.
+The workflow requires repository write access and `issues: write` permission.
+It imports a fixed snapshot without creating or assigning labels; existing
+issues are not changed. Inspect partial changes before retrying an interrupted run.
 
 ## Project structure
 
