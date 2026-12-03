@@ -2073,6 +2073,57 @@ p {
 
 }
 
+@media (min-width: 48.0625rem) {
+  .home-hero--guest {
+    grid-template-areas:
+      "copy demo"
+      "actions demo";
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 1.75rem clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .home-hero--guest .home-hero__copy {
+    align-items: flex-start;
+    align-self: end;
+    text-align: left;
+  }
+
+  .home-hero--guest h1 {
+    max-width: 13ch;
+  }
+
+  .home-hero--guest .home-hero__intro {
+    max-width: 34rem;
+  }
+
+  .home-hero--guest .home-hero__actions {
+    align-self: start;
+    width: 100%;
+  }
+
+  .home-hero--guest .recipe-search {
+    max-width: none;
+  }
+
+  .home-hero--guest .home-hero__guest-actions h2 {
+    text-align: left;
+  }
+
+  .home-hero--guest .home-hero__first-recipe {
+    margin-left: 0;
+  }
+
+  .home-hero--guest .home-hero__links {
+    justify-content: flex-start;
+  }
+
+  .home-hero .recipe-photo-demo {
+    width: 100%;
+  }
+}
+
 @media (max-width: 68rem) {
   .site-header__inner {
     grid-template-columns: auto 1fr auto;

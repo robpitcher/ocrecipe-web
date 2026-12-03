@@ -169,28 +169,24 @@ export function createGitHubApi({ token, repository, apiUrl, fetchImpl = fetch }
 
   return {
     listLabels: () => list("/labels"),
-    listIssues: () => list("/issues", "state=all"),
+    listIssues: () => list("/issues", "state=open"),
     createLabel: (label) => request("POST", "/labels", label),
     createIssue: (issue) => request("POST", "/issues", issue)
   };
 }
 
 /**
- * Preflights the snapshot, then previews or serially creates missing issues.
+ * Preflights the snapshot, then serially creates issues without an open title match.
  *
  * Existing issues are never changed. A failed mutation may have succeeded
- * remotely, so callers should inspect the repository and preview before retrying.
+ * remotely, so callers should inspect the repository before retrying.
  */
-export async function importSnapshot({
+export async function generateSnapshot({
   api,
   snapshot,
-  mode,
   wait = sleep,
   log = console.log
 }) {
-  if (mode !== "preview" && mode !== "create") {
-    throw new Error("Import mode must be preview or create.");
-  }
   validateSnapshot(snapshot);
 
   const existingLabels = await api.listLabels();
@@ -206,44 +202,27 @@ export async function importSnapshot({
   const issuesByTitle = new Map();
   for (const issue of existingIssues) {
     if (!isRecord(issue)) throw new Error("GitHub returned an invalid issue.");
-    if ("pull_request" in issue) continue;
+    if ("pull_request" in issue || issue.state === "closed") continue;
     if (
       typeof issue.title !== "string" ||
       !Number.isSafeInteger(issue.number) ||
       issue.number < 1 ||
-      (typeof issue.body !== "string" && issue.body !== null)
+      issue.state !== "open"
     ) {
       throw new Error("GitHub returned an invalid issue.");
     }
-    labelNames(issue.labels);
-    const sameTitle = issuesByTitle.get(issue.title) ?? [];
-    sameTitle.push(issue);
-    issuesByTitle.set(issue.title, sameTitle);
+    issuesByTitle.set(issue.title, issue);
   }
 
   const pending = [];
   const skipped = [];
-  const conflicts = [];
   for (const issue of snapshot.issues) {
-    const candidates = issuesByTitle.get(issue.title) ?? [];
-    if (candidates.length > 1) {
-      conflicts.push(`${issue.title}: multiple matching titles (#${candidates.map((item) => item.number).join(", #")})`);
-    } else if (candidates.length === 1) {
-      const existing = candidates[0];
-      if (existing.body !== issue.body || !sameLabels(labelNames(existing.labels), issue.labels)) {
-        conflicts.push(`${issue.title}: issue #${existing.number} has a different body or labels`);
-      } else {
-        skipped.push({ issue, number: existing.number });
-      }
+    const existing = issuesByTitle.get(issue.title);
+    if (existing) {
+      skipped.push({ issue, number: existing.number });
     } else {
       pending.push(issue);
     }
-  }
-  if (conflicts.length > 0) {
-    throw new Error(
-      `Import stopped before any writes due to conflicts:\n${conflicts.join("\n")}\n` +
-      "Resolve the conflicts and run preview again."
-    );
   }
 
   const neededLabels = new Set(pending.flatMap((issue) => issue.labels.map(labelKey)));
@@ -255,9 +234,7 @@ export async function importSnapshot({
   }
   for (const label of missingLabels) log(`Create label: ${label.name}`);
   for (const issue of pending) log(`Create issue: ${issue.title} [${issue.labels.join(", ")}]`);
-  log(`${mode === "preview" ? "Preview" : "Import"}: ${pending.length} issue(s) to create, ${skipped.length} to skip, ${missingLabels.length} label(s) to create.`);
-
-  if (mode === "preview") return { pending, skipped, missingLabels, created: [] };
+  log(`Generate: ${pending.length} issue(s) to create, ${skipped.length} to skip, ${missingLabels.length} label(s) to create.`);
 
   const created = [];
   let createdLabelCount = 0;
@@ -301,12 +278,12 @@ export async function importSnapshot({
   } catch (error) {
     const detail = error instanceof Error ? error.message : "An unexpected error occurred.";
     throw new Error(
-      `Import stopped after ${created.length} confirmed issue creation(s) and ${createdLabelCount} confirmed label creation(s). ` +
-      `${detail} A failed request may still have created a record. Inspect the repository, resolve any incomplete issue, and run preview before retrying.`
+      `Generation stopped after ${created.length} confirmed issue creation(s) and ${createdLabelCount} confirmed label creation(s). ` +
+      `${detail} A failed request may still have created a record. Inspect the repository and resolve any incomplete issue before retrying.`
     );
   }
 
-  log(`Import complete: ${created.length} issue(s) created, ${skipped.length} skipped.`);
+  log(`Generation complete: ${created.length} issue(s) created, ${skipped.length} skipped.`);
   return { pending, skipped, missingLabels, created };
 }
 
@@ -317,16 +294,15 @@ async function main() {
     repository: process.env.GITHUB_REPOSITORY,
     apiUrl: process.env.GITHUB_API_URL ?? "https://api.github.com"
   });
-  await importSnapshot({
+  await generateSnapshot({
     api,
-    snapshot,
-    mode: process.env.IMPORT_MODE ?? "preview"
+    snapshot
   });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((error) => {
-    console.error(error instanceof Error ? error.message : "Issue import failed unexpectedly.");
+    console.error(error instanceof Error ? error.message : "Issue generation failed unexpectedly.");
     process.exitCode = 1;
   });
 }
