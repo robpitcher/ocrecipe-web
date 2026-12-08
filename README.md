@@ -13,13 +13,28 @@ Install Node.js `>=22.12 <25` and npm `11.19.1`. From the repository root, run:
 
 ```sh
 npm ci
-npm run dev:e2e
+npm run dev:local
 ```
 
-Open <http://127.0.0.1:5173>. This local preview uses
-a test identity and does not require Azure credentials. It does not provide
-local recipe storage or AI services: recipe data and image operations require
-an Azure deployment and configuration. Stop the servers with `Ctrl+C`.
+Open <http://127.0.0.1:5173>. This local simulation uses a test identity and
+requires no Azure credentials. Recipes, original images, and the search index
+are stored in memory and reset whenever the API server restarts, including
+automatic restarts after code edits. Stop the servers with `Ctrl+C`.
+
+To try the complete upload flow:
+
+1. Select **Add recipe** and choose a supported recipe image (for example,
+   a JPEG or PNG larger than 50 pixels in each dimension, up to 10 MiB).
+2. Select **Upload and read recipe**. Every image produces the same
+   **Local sample garden soup** proposal, not real AI extraction.
+3. Review and edit the fields, save the draft, then publish it. The published
+   recipe and original image can be viewed and found through browse/search.
+
+The simulation runs the real upload validation, API routes, ownership checks,
+version/ETag checks, and publication/search reconciliation against in-memory
+adapters. It does not test Azure connectivity or model accuracy.
+`npm run dev:e2e` starts the same simulation for browser tests. The local API
+binds only to `127.0.0.1`; its entry point is excluded from production builds.
 
 For regular development, `npm run dev` starts Express and Vite independently;
 Azure-backed operations still require service configuration.
