@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "dev:local": "tsx watch src/local/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "evaluate:recipe-parser": "tsx scripts/evaluate-recipe-parser.ts",
     "start": "node dist/index.js",

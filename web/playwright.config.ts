@@ -15,7 +15,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm --prefix .. run dev:e2e",
-    url: "http://127.0.0.1:5173",
+    url: "http://127.0.0.1:5173/api/auth/session",
     reuseExistingServer: false,
     timeout: 120_000
   },
