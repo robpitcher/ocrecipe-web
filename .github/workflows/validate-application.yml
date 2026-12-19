@@ -2,18 +2,6 @@ name: Validate application
 
 on:
   pull_request:
-    paths:
-      - "web/**"
-      - "server/**"
-      - "shared/**"
-      - "scripts/**"
-      - "package.json"
-      - "package-lock.json"
-      - "tsconfig.base.json"
-      - "tsconfig.json"
-      - "vitest.config.ts"
-      - ".github/workflows/validate-application.yml"
-      - ".github/workflows/deploy-azure-application.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,6 +9,7 @@ permissions:
 
 jobs:
   validate:
+    name: App validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +20,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

@@ -53,6 +53,14 @@ function matches(pattern, file) {
   return pattern === file;
 }
 
+test("dependency review checks every supported dependency scope", async () => {
+  const contents = await readFile(
+    path.join(projectRoot, ".github", "workflows", "dependency-review.yml"),
+    "utf8"
+  );
+  assert.match(contents, /^\s+fail-on-scopes: runtime, development, unknown$/mu);
+});
+
 async function selectedWorkflows(file) {
   const selected = [];
   for (const [name, workflowFile] of Object.entries(workflowFiles)) {
