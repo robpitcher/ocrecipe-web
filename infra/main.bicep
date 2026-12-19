@@ -43,10 +43,9 @@ param webAppName string = 'app-ocrecipe-${environmentName}-${resourceNameSuffix}
 
 @description('Linux Node runtime used by App Service.')
 @allowed([
-  'NODE|22-lts'
-  'NODE|24-lts'
+  'NODE|26'
 ])
-param nodeLinuxFxVersion string = 'NODE|24-lts'
+param nodeLinuxFxVersion string = 'NODE|26'
 
 @description('Explicit globally unique deterministic Cosmos DB account name.')
 @minLength(3)

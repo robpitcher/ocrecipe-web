@@ -53,8 +53,7 @@ param searchServiceEndpoint string
 
 @description('Linux Node runtime stack.')
 @allowed([
-  'NODE|22-lts'
-  'NODE|24-lts'
+  'NODE|26'
 ])
 param nodeLinuxFxVersion string
 

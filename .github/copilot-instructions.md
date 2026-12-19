@@ -6,7 +6,7 @@ description: Toolchain, architecture, and contributor conventions for OCRecipe
 ## Toolchain and commands
 
 - Use the root npm workspace and the lockfile: install with `npm ci`.
-- The supported runtime is Node `>=22.12 <25`; the pinned package manager is
+- The supported runtime is Node `>=26 <27`; the pinned package manager is
   npm `11.19.1`.
 - Run the app with `npm run dev:e2e` for the local fixture-auth API plus Vite at
   `http://127.0.0.1:5173`. Plain `npm run dev` starts Express and Vite
