@@ -299,6 +299,25 @@ Install Playwright Chromium with `npx playwright install chromium` if no
 browser is already configured. Targeted alternatives are `npm run test:unit`,
 `npm run test:web`, `npm run test:app`, and `npm run test:scripts`.
 
+### Pull request checks
+
+Every eligible pull request runs the `App validation` (lint, type checks, tests, and
+build), `Infra validation` (template and parameter compilation), and `Dependency review`
+checks, regardless of changed paths. Dependency Review fails on newly introduced
+dependencies with known vulnerabilities. These checks don't deploy to Azure.
+
+Once `App validation` and `Infra validation` pass on the rollout PR, replace
+the old required checks (`validate` and `bicep`) with the new names in one
+edit to the `main` ruleset, then merge the rollout PR. Don't remove the old
+requirements without adding the replacements.
+
+After the merge, refresh older PRs with a new commit or branch update. For
+Dependabot PRs, comment `@dependabot rebase`. Confirm both renamed checks report
+on docs-only, lockfile-only Dependabot, and infra-only PRs. Before making
+`Dependency review` required, confirm it passes on a clean dependency diff and
+fails on a diff that GitHub flags for a newly introduced vulnerability. Use an
+isolated test repository for the failure case if no existing PR fits.
+
 ## Data, ownership, and retention
 
 - Easy Auth permits anonymous site and public recipe GET traffic in Azure.

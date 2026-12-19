@@ -2,10 +2,6 @@ name: Validate infrastructure
 
 on:
   pull_request:
-    paths:
-      - "infra/**"
-      - ".github/workflows/validate-infrastructure.yml"
-      - ".github/workflows/deploy-azure-infrastructure.yml"
   workflow_dispatch:
 
 permissions:
@@ -13,6 +9,7 @@ permissions:
 
 jobs:
   bicep:
+    name: Infra validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
