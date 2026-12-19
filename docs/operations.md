@@ -304,7 +304,8 @@ browser is already configured. Targeted alternatives are `npm run test:unit`,
 Every eligible pull request runs the `App validation` (lint, type checks, tests, and
 build), `Infra validation` (template and parameter compilation), and `Dependency review`
 checks, regardless of changed paths. Dependency Review fails on newly introduced
-dependencies with known vulnerabilities. These checks don't deploy to Azure.
+versions with known vulnerabilities across runtime, development, and unknown
+dependency scopes. These checks don't deploy to Azure.
 
 Once `App validation` and `Infra validation` pass on the rollout PR, replace
 the old required checks (`validate` and `bicep`) with the new names in one
