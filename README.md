@@ -9,7 +9,7 @@ only their owners can edit them.
 
 ## Get started
 
-Install Node.js `>=22.12 <25` and npm `11.19.1`. From the repository root, run:
+Install Node.js `>=26 <27` and npm `11.19.1`. From the repository root, run:
 
 ```sh
 npm ci

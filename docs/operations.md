@@ -45,7 +45,7 @@ in; Express enforces each public read and protected authoring route.
 | Azure AI Search | East US | Serverless, one `recipes-v1` index, roles-only access |
 | Blob Storage | East US | Standard LRS/Hot, private image container, 7-day delete retention |
 | Azure OpenAI | East US | `gpt-6-luna` `2026-09-22`, Data Zone Standard, keyless recipe proposal parsing |
-| Linux App Service | East US 2 | B1, one Always On Node 24 LTS app with Easy Auth |
+| Linux App Service | East US 2 | B1, one Always On Node 26 (`NODE|26`) app with Easy Auth |
 | Cosmos DB for NoSQL | East US 2 | Lifetime free tier, 1,000 RU/s, 25 GB, tenant-partitioned recipes |
 
 Traffic uses public Azure managed-service HTTPS endpoints plus managed identity
@@ -62,7 +62,7 @@ delete an existing Computer Vision account.
 
 ## Prerequisites and Azure permissions
 
-- Use Bash, Node `>=22.12 <25`, npm 11.19.1, Azure CLI, GitHub CLI, an enabled
+- Use Bash, Node `>=26 <27`, npm 11.19.1, Azure CLI, GitHub CLI, an enabled
   subscription, and Bicep:
 
   ```sh
