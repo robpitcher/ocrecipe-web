@@ -884,8 +884,8 @@ test("system appearance updates page surfaces and browser metadata without reloa
       )?.content ?? null
   }));
   expect(light.colorScheme).toBe("light");
-  expect(light.pageSurface).toBe("rgb(245, 242, 233)");
-  expect(light.themeColor).toBe("#f5f2e9");
+  expect(light.pageSurface).toBe("rgb(240, 245, 237)");
+  expect(light.themeColor).toBe("#f0f5ed");
 
   await page.emulateMedia({ colorScheme: "dark" });
 
@@ -898,8 +898,8 @@ test("system appearance updates page surfaces and browser metadata without reloa
       )?.content ?? null
   }));
   expect(dark.colorScheme).toBe("dark");
-  expect(dark.pageSurface).toBe("rgb(17, 27, 23)");
-  expect(dark.themeColor).toBe("#111b17");
+  expect(dark.pageSurface).toBe("rgb(17, 31, 32)");
+  expect(dark.themeColor).toBe("#111f20");
   expect(dark.pageSurface).not.toBe(light.pageSurface);
   await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
 });

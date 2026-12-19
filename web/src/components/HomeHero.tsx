@@ -53,9 +53,31 @@ function HomeLinks() {
   );
 }
 
+function HomeActions({ canManage }: HomeHeroProps) {
+  return (
+    <div
+      className={`home-hero__actions${canManage ? "" : " home-hero__guest-actions"}`}
+    >
+      {canManage ? null : <h2>Find your next favorite</h2>}
+      <RecipeSearch />
+      {canManage ? null : (
+        <a
+          className="button button--secondary home-hero__first-recipe"
+          href={signInUrl("/drafts/new")}
+        >
+          Start with your first recipe
+          <ArrowRightIcon />
+        </a>
+      )}
+      <HomeLinks />
+    </div>
+  );
+}
+
 /**
  * Prioritizes recipe discovery for signed-in visitors and the photo-to-draft
- * story for others.
+ * story for others, while keeping each experience's focus order aligned with
+ * its reading order.
  */
 export function HomeHero({ canManage }: HomeHeroProps) {
   return (
@@ -73,23 +95,13 @@ export function HomeHero({ canManage }: HomeHeroProps) {
           dishes that always bring everyone back to the table.
         </p>
       </div>
-      <RecipePhotoDemo canManage={canManage} />
-      <div
-        className={`home-hero__actions${canManage ? "" : " home-hero__guest-actions"}`}
-      >
-        {canManage ? null : <h2>Find your next favorite</h2>}
-        <RecipeSearch />
-        {canManage ? null : (
-          <a
-            className="button button--secondary home-hero__first-recipe"
-            href={signInUrl("/drafts/new")}
-          >
-            Start with your first recipe
-            <ArrowRightIcon />
-          </a>
-        )}
-        <HomeLinks />
-      </div>
+      {canManage ? (
+        <HomeActions canManage={canManage} key="home-actions" />
+      ) : null}
+      <RecipePhotoDemo canManage={canManage} key="photo-demo" />
+      {canManage ? null : (
+        <HomeActions canManage={canManage} key="home-actions" />
+      )}
     </section>
   );
 }

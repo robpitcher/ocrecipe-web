@@ -291,7 +291,8 @@ describe("home experience", () => {
     expect(hero).toHaveClass("home-hero--member");
     expect(hero?.firstElementChild).toHaveClass("home-hero__copy");
     expect(hero?.querySelector(".home-hero__actions .recipe-search")).not.toBeNull();
-    expect(hero?.children[1]).toHaveClass("recipe-photo-demo");
+    expect(hero?.children[1]).toHaveClass("home-hero__actions");
+    expect(hero?.children[2]).toHaveClass("recipe-photo-demo");
     const account = screen.getByLabelText(
       "Session status: signed in as Local Test User"
     );
