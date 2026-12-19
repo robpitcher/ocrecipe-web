@@ -50,6 +50,9 @@ tablet and desktop are supporting contexts.
 
 Keep the OCRecipe name and the existing product truth. The user did not request
 copy, workflow, or information-architecture changes as part of this redesign.
+The user selected a practical, colorful kitchen-companion direction: favor
+distinctive teal and citrus colors, approachable sans-serif typography, and a
+useful recipe-first layout over generic editorial styling.
 
 ## Evidence on Hand
 

@@ -1,59 +1,73 @@
 ---
 name: OCRecipe
-description: A calm, mobile-first personal recipe ledger with complete light and dark appearances.
+description: A colorful, practical kitchen companion for recipes worth keeping.
 colors:
-  forest-ink: "#102f27"
-  recipe-red: "#b94b31"
-  warm-gold: "#efbd68"
-  paper-light: "#f5f2e9"
-  surface-light: "#fffdf8"
-  ink-light: "#20352d"
-  paper-dark: "#111b17"
-  surface-dark: "#1a2821"
-  ink-dark: "#edf4ef"
-  danger-dark: "#a84634"
-  focus-light: "#ce653e"
-  focus-dark: "#ffb57f"
+  teal-deep: "#164b4e"
+  teal-ink: "#123b3e"
+  teal-action: "#176669"
+  teal-action-hover: "#105255"
+  teal-bright: "#258581"
+  citrus: "#c7e66b"
+  citrus-pale: "#e4f2ae"
+  paper-light: "#f0f5ed"
+  surface-light: "#ffffff"
+  surface-soft-light: "#e5f0e9"
+  surface-inset-light: "#dcebe3"
+  text-light: "#234648"
+  text-strong-light: "#143d40"
+  text-secondary-light: "#456463"
+  focus-light: "#176669"
+  paper-dark: "#111f20"
+  surface-dark: "#192b2d"
+  surface-soft-dark: "#203738"
+  surface-inset-dark: "#172627"
+  text-dark: "#e6f4eb"
+  text-strong-dark: "#f4fff5"
+  text-secondary-dark: "#bdd2ca"
+  focus-dark: "#c7e66b"
+  border: "rgb(24 74 75 / 16%)"
+  border-dark: "rgb(218 241 231 / 16%)"
 typography:
   display:
-    fontFamily: "Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: "-0.06em"
+    fontFamily: "Trebuchet MS, Arial Rounded MT Bold, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.55rem, 5vw, 4.5rem)"
+    fontWeight: 800
+    lineHeight: 0.99
+    letterSpacing: "-0.045em"
   body:
     fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.65
+  handwriting:
+    fontFamily: "Patrick Hand, Bradley Hand, Segoe Print, cursive"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.4
   label:
     fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "0.68rem"
-    fontWeight: 850
-    letterSpacing: "0.12em"
+    fontWeight: 750
+    letterSpacing: "0.1em"
 rounded:
-  sm: "0.75rem"
-  md: "0.85rem"
-  lg: "1.25rem"
-  xl: "1.7rem"
-spacing:
-  sm: "0.75rem"
-  md: "1.25rem"
-  lg: "2rem"
-  xl: "clamp(3.5rem, 7vw, 5.75rem)"
+  sm: "0.4rem"
+  md: "0.55rem"
+  lg: "0.7rem"
+  xl: "0.9rem"
 components:
   button-primary:
-    backgroundColor: "{colors.recipe-red}"
+    backgroundColor: "{colors.teal-action}"
     textColor: "#ffffff"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: "0.68rem 1rem"
-  button-secondary:
+  button-primary-header:
+    backgroundColor: "{colors.citrus}"
+    textColor: "{colors.teal-ink}"
+    rounded: "{rounded.sm}"
+    padding: "0.55rem 0.8rem"
+  recipe-card:
     backgroundColor: "{colors.surface-light}"
-    textColor: "{colors.ink-light}"
-    rounded: "{rounded.md}"
-    padding: "0.68rem 1rem"
-  card:
-    backgroundColor: "{colors.surface-light}"
-    textColor: "{colors.ink-light}"
+    textColor: "{colors.text-light}"
     rounded: "{rounded.lg}"
 ---
 
@@ -61,194 +75,161 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Kitchen Ledger"**
+**Creative North Star: "The Working Kitchen Counter"**
 
-OCRecipe is a working archive for recipes that already matter. The interface
-uses a confident ledger frame, compact archival labels, image-first entries,
-and restrained warmth to make the collection feel personal without turning it
-into a scrapbook. Search, Add, and the current task stay easier to find than
-decoration.
+OCRecipe should feel like a useful, well-loved cooking companion: easy to scan
+with one hand while planning a meal or cooking, and lively enough to make
+saved recipes feel inviting. Strong teal, fresh greens, and a distinct citrus
+action color create its identity. Clear sans-serif type and direct, compact
+controls keep the work in front; the interface avoids generic editorial
+layouts and staged luxury food branding.
 
-Light and dark are two complete readings of the same system. Light mode feels
-like warm paper and deep green ink. Dark mode uses low-glare night paper and
-luminous ink rather than inverting the light palette. Uploaded recipe photos
-keep their original color in both modes.
+The light appearance is a fresh, low-glare daytime workspace. Dark mode is a
+quiet evening kitchen, with the same teal-and-citrus identity on deep surfaces.
+Recipe photography stays in its original color. Uploaded source material and
+the current review-before-save workflow remain central.
 
 **Key Characteristics:**
 
-- Mobile-first search and action hierarchy.
-- One semantic token layer shared by every route.
-- Archival labels, firm geometry, and restrained display serif type.
-- Complete default, hover, focus, active, disabled, selected, loading, error,
-  empty, and success states.
+- Recipe-first task layouts with search and Add close to the work.
+- Deep teal navigation, bright citrus actions, and fresh green surfaces.
+- Approachable sans-serif display and body typography.
+- Complete light and dark appearances that follow the system setting.
 
 ## Colors
 
-The palette is anchored by forest ink, warm paper, ledger gold, and one earned
-terracotta action color. Status colors are never the only signal; text and icons
-carry the meaning as well.
+The palette pairs practical deep teal with fresh greens and a high-contrast
+citrus action color; color is structural, not a sprinkle of unrelated accents.
 
 ### Primary
 
-- **Forest Ink:** the identity, inverse surfaces, and strongest editorial text.
-- **Recipe Red:** the dominant action color for Search, Add, and other
-  affirmative commitments.
+- **Deep Teal** (`#164b4e`): Primary navigation and inverse surfaces.
+- **Teal Action** (`#176669`): Primary actions and links on light surfaces.
+- **Citrus** (`#c7e66b`): High-priority actions and active navigation against
+  deep teal.
 
 ### Secondary
 
-- **Ledger Gold:** a small emphasis and provenance accent against inverse
-  surfaces. It never replaces readable foreground text.
+- **Fresh Teal** (`#258581`): Dark-mode primary actions.
+- **Citrus Pale** (`#e4f2ae`): Soft citrus surfaces and hover states.
 
 ### Neutral
 
-- **Paper Light / Paper Dark:** the canvas in each system appearance.
-- **Surface Light / Surface Dark:** cards, fields, dialogs, filters, and
-  functional panels.
-- **Ink Light / Ink Dark:** primary readable text in the paired appearances.
+- **Daylight Paper** (`#f0f5ed`): Light page canvas.
+- **Raised White** (`#ffffff`): Inputs, cards, and focused work surfaces.
+- **Mint Surface** (`#e5f0e9`): Quiet groupings and empty states.
+- **Night Paper** (`#111f20`): Dark page canvas.
+- **Night Surface** (`#192b2d`): Dark cards and raised controls.
+- **Recipe Ink** (`#234648`): Primary light-mode reading text.
+- **Soft Border** (`rgb(24 74 75 / 16%)`): Functional separation on light
+  surfaces.
 
-**The Daylight-to-Night Rule.** Never invert a full page or a recipe image.
-Theme surfaces, text, borders, controls, art, focus, and browser chrome as one
-coherent system.
+**The Citrus-on-Teal Rule.** Use citrus for high-priority actions on deep teal;
+use dark teal text on citrus. Do not set white text on citrus.
 
 ## Typography
 
-**Display Font:** Iowan Old Style and Palatino fallbacks, with Georgia as the
-portable fallback.
-**Body Font:** the native system UI stack.
+**Display Font:** Trebuchet MS and Arial Rounded MT Bold, with the system
+sans-serif stack as the portable fallback.
+**Body Font:** The native system UI stack.
+**Handwriting Accent:** Patrick Hand, reserved for the illustrated recipe
+source in the photo-to-draft demonstration.
 
-The display face gives recipe titles and major page statements a durable
-personal-archive character. The body stack stays fast, familiar, and readable
-on phones. Large headings remain balanced, while operational copy favors a
-compact sans-serif rhythm.
+**Character:** Rounded, sturdy display lettering feels friendly without the
+soft editorial serif look. The native body stack keeps recipe details crisp,
+familiar, and readable across devices.
 
 ### Hierarchy
 
-- **Display:** 500 weight, `clamp(2.65rem, 12vw, 4.6rem)`, compact leading.
-  Used for the home statement and route titles.
-- **Headline:** display face at `2.15rem` and above, used for section identity.
-- **Title:** display face around `1.35rem–2.15rem`, used for cards and task
-  sections.
-- **Body:** native sans, about `1rem`, with 1.55–1.75 line height and bounded
-  reading measures.
-- **Label:** 700–850 weight, `0.62rem–0.78rem`, tracked uppercase when it names
-  state or provenance.
-
-Component labels and metadata deliberately use optical micro-steps between
-these named roles. Those local values respond to dense metadata, not a separate
-global headline scale, and should remain documented as component behavior.
-
-**The Task Before Ornament Rule.** A display heading may set the atmosphere, but
-it must not push the route's primary control below a reasonable first mobile
-screen.
+- **Display** (800, `clamp(2.55rem, 5vw, 4.5rem)`, 0.99 line-height): Home
+  statement and major route titles.
+- **Headline** (750–800, `2rem–3.2rem`): Collection and section headings.
+- **Title** (700–750, `1.25rem–1.65rem`): Recipe cards and task sections.
+- **Body** (400, `1rem`, 1.55–1.75 line-height): Instructions, descriptions,
+  and form guidance.
+- **Label** (700–800, `0.64rem–0.78rem`, tracked uppercase): Compact state,
+  provenance, and category labels.
 
 ## Layout
 
-The page shell is bounded at `82rem` and uses fluid horizontal padding. Routes
-share a two-part rhythm: one compact task header, followed by the useful working
-surface. Cards and forms expand to the available width rather than maintaining
-desktop proportions on phones.
+The shell is bounded at 82rem with fluid page padding. The home task area pairs
+its existing headline and search with the photo-to-draft demonstration on
+wider screens; narrow screens stack the same content without hiding search or
+Add. Featured recipes follow the task area. Recipe cards remain
+image-first, while details and editing layouts prioritize readable controls.
 
-- At 68rem and below, recipe grids move from three to two columns and editing
-  layouts stack.
-- At 48rem and below, the global header becomes a compact two-row shell, the
-  home artwork yields to the task, and complex layouts collapse vertically.
-- Above 48rem, both home experiences use the shell's width: heading and search
-  occupy the left column, with the photo-to-draft demo filling the right column.
-  On smaller screens, guests retain the story-first order and members retain
-  search before the demo.
-- At 38rem and below, forms, buttons, filters, facts, and action groups become
-  full-width or single-column without horizontal scrolling.
-- 320 CSS px is the minimum supported test width.
-- Pixel baselines are approved on macOS. Other hosts continue to run structure,
-  accessibility, and behavior checks; after deliberate visual review, they can
-  opt into generation with `OCRECIPE_APPROVE_VISUAL_BASELINES=1` and
-  `--update-snapshots`.
+At 68rem and below, recipe grids move from three columns to two and dense
+editing layouts simplify. At 48rem and below, navigation wraps into a second
+row and home content stacks. At 38rem and below, recipe cards and form actions
+use a single column. Support widths down to 320 CSS pixels.
 
 ## Elevation & Depth
 
-Surfaces use tonal separation and hairline borders by default. Shadows are
-structural: cards have a low diffuse ambient shadow, primary task panels have a
-single stronger layer, and hover depth stays modest. Dark mode reduces light
-glow and increases shadow density against dark paper.
+Tonal color and functional borders define surfaces. Shadows stay quiet at
+rest; cards gain a modest offset shadow on hover, and the home task panel has
+one broader ambient layer. Dark mode increases shadow density rather than
+adding glow.
 
 ### Shadow Vocabulary
 
-- **Ambient low:** `0 5px 18px rgb(25 49 40 / 7%)` for cards and small panels.
-- **Task panel:** `0 20px 56px rgb(20 49 39 / 14%)` for the home, collection,
-  detail, and upload guide.
+- **Card hover:** `0 12px 26px rgb(19 64 63 / 12%)`.
+- **Raised task surface:** `0 18px 44px rgb(19 64 63 / 16%)`, reserved for
+  functional panels that need separation.
 
 ## Shapes
 
-Corners are firm rather than soft: `0.75rem` for small controls, `0.85rem` for
-fields and buttons, `1.25rem` for cards, and `1.7rem` for primary task panels.
-Pills are reserved for provenance, status, categories, counts, and compact
-image actions.
-
-Circular avatars, media chips, focus indicators, and fully rounded controls are
-intentional component-local geometry rather than additions to the global corner
-scale.
-
-**The Functional Border Rule.** Use a border to clarify interaction or group
-meaning, never to decorate an otherwise complete rectangle.
+Controls use compact 0.4–0.55rem corners, cards use 0.7rem, and the large home
+task panel uses 0.9rem. Borders clarify grouping and control boundaries.
+Reserve fully rounded shapes for avatars, compact status indicators, and
+purposeful pills.
 
 ## Components
 
 ### Buttons
 
-- **Shape:** compact `0.85rem` corners and at least a 44px touch target.
-- **Primary:** Recipe Red with white text and a darker hover state.
-- **Secondary:** raised surface, strong outline, and a subtle tonal hover.
-- **Ghost:** text-forward, with a paired muted surface on hover.
-- **Focus:** a visible 3px Focus Red/Gold ring; reduced motion removes travel
-  rather than the state signal.
+Primary buttons use teal with white text on light surfaces. The global Add
+action and home search use citrus with dark teal text. Secondary buttons use a
+raised surface and a visible outline. Keep targets touch-sized. Use a teal
+focus ring (`#176669`) on light surfaces, including the account dropdown,
+and citrus on the deep teal header and dark surfaces.
 
-### Chips
+### Recipe Cards
 
-Category, tag, status, and active-filter chips use text plus surface and border
-changes. Selected filters have a solid Forest Ink treatment, while removable
-filters use the error/provenance family so selection is not communicated by
-color alone.
+Lead with the recipe image, then category, title, cooking time, description,
+and owner details. Use a crisp border and low visual weight; hover is a subtle
+lift, not the only indication that a recipe is actionable.
 
-### Cards / Containers
+### Inputs
 
-Recipe and draft cards lead with imagery, then title and scan metadata, then
-provenance. They use `1.25rem` corners, a raised surface, one low shadow, and a
-visible focus path on the title link.
-
-### Inputs / Fields
-
-Fields use a strong visible outline, raised surface, native input semantics,
-and one focus ring. Error, hint, and required text remains outside the control
-and is explicitly associated with it.
+Inputs use raised surfaces, visible borders, and a single focus ring. Keep
+labels, validation, and recovery guidance associated with their controls.
 
 ### Navigation
 
-Desktop navigation is centered and understated, while the mobile form keeps
-three predictable destinations and a separate Add action. The active route
-uses color plus a bottom rule, not color alone.
+The deep teal header is the system's strongest identity surface. The active
+route uses a citrus underline as well as readable text. Mobile navigation
+remains horizontally reachable and the Add action stays separate.
 
-### Recipe artwork
+### Recipe Artwork
 
-Recipe photos are always displayed in their original color. Only fallback
-illustrations and their surrounding frames adapt to the active appearance.
+Uploaded images retain their original color. Theme-aware illustrations use the
+same teal, greens, and citrus colors; handwritten type belongs only to the
+illustrated source recipe.
 
 ## Do's and Don'ts
 
 ### Do
 
-- **Do** let OS appearance selection update the entire system automatically.
-- **Do** put search, Add, resume, or save near the task's main reading path.
-- **Do** keep the same semantic role in both appearances.
-- **Do** preserve original recipe images and use theme-aware placeholders.
-- **Do** validate 320px, 375px, 768px, and 1440px layouts.
+- Keep search, Add, save, and the current task easy to find.
+- Let system appearance settings select the full light or dark palette.
+- Keep recipe images, reviewed drafts, and source evidence visually distinct.
+- Preserve visible focus, error, loading, empty, and success states.
 
 ### Don't
 
-- **Don't** change product copy, routes, or OCR/draft/publish behavior as visual
+- Don't change recipe content, routes, or OCR/draft/publish behavior as visual
   polish.
-- **Don't** add a manual theme toggle without a separate product decision.
-- **Don't** introduce a route-local color that has no semantic role.
-- **Don't** use motion, blur, or shadows to carry state when text and contrast
-  can do it more reliably.
-- **Don't** claim dark-mode accessibility from one screenshot or from
-  automation alone.
+- Don't use cream-paper serif styling, blurred glass, or decorative gradients
+  as the defining visual language.
+- Don't use citrus text on light surfaces or white text on citrus controls.
+- Don't rely on color alone to communicate selection or status.
