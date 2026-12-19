@@ -1,0 +1,29 @@
+name: Validate infrastructure
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/validate-infrastructure.yml"
+      - ".github/workflows/deploy-azure-infrastructure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bicep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Bicep template
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+
+      - name: Build Bicep parameters
+        env:
+          OCRECIPE_ENVIRONMENT: dev
+          OCRECIPE_RESOURCE_SUFFIX: 0123456789ab
+          OCRECIPE_ENTRA_CLIENT_ID: 00000000-0000-0000-0000-000000000000
+          AZURE_DEPLOYER_PRINCIPAL_ID: 00000000-0000-0000-0000-000000000000
+        run: az bicep build-params --file infra/main.dev.bicepparam --stdout > /dev/null
