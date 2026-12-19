@@ -37,6 +37,9 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_BUILD_COMMIT_SHA: ${{ github.sha }}
+          VITE_BUILD_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
       - run: npm prune --omit=dev
 
       - name: Package application
