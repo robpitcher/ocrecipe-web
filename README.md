@@ -7,6 +7,9 @@ OCRecipe lets you browse recipes, turn recipe photos into reviewable proposals,
 and manage drafts before publishing them. Recipes can be private or public;
 only their owners can edit them.
 
+Looking to deploy OCRecipe in your own environment?
+[Start with the OCRecipe template](https://github.com/robpitcher/ocrecipe-web-template).
+
 ## Get started
 
 Install Node.js `>=26 <27` and npm `11.19.1`. From the repository root, run:
@@ -99,8 +102,14 @@ Windows users can use Git Bash or WSL.
    current checkout's GitHub repository. See the operations guide before
    reusing an existing app registration.
 5. In **Actions**, run **Deploy Azure infrastructure**, then **Deploy Azure
-   application**. Open the App Service URL shown in Azure. If a deployment
-   started before bootstrap finished, rerun it after bootstrap completes.
+   application**. Open the App Service URL shown in Azure. The website footer
+   links the abbreviated build commit SHA to that commit's source tree on
+   GitHub. If a deployment started before bootstrap finished, rerun it after
+   bootstrap completes.
+
+For builds outside GitHub Actions, set `VITE_BUILD_COMMIT_SHA` to the full SHA
+and `VITE_BUILD_REPOSITORY_URL` to the repository URL (without a trailing slash)
+when running `npm run build`. If either is unset, the footer omits the build link.
 
 To seed the template's issues, run **Generate template issues** in Actions.
 The workflow requires repository write access and `issues: write` permission.

@@ -61,6 +61,9 @@ function HomeExperience({
 }
 
 function SiteFooter() {
+  const buildCommit: unknown = import.meta.env.VITE_BUILD_COMMIT_SHA;
+  const buildRepository: unknown = import.meta.env.VITE_BUILD_REPOSITORY_URL;
+
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
@@ -69,7 +72,18 @@ function SiteFooter() {
           <strong>OCRecipe</strong>
           <span>A quieter place to keep what tastes like home.</span>
         </div>
-        <p>Shared favorites, private drafts, and something for the next meal.</p>
+        <p>
+          Shared favorites, private drafts, and something for the next meal.
+          {typeof buildCommit === "string" && buildCommit &&
+          typeof buildRepository === "string" && buildRepository ? (
+            <>
+              <br />
+              <a href={`${buildRepository}/tree/${buildCommit}`}>
+                Build: <code>{buildCommit.slice(0, 12)}</code>
+              </a>
+            </>
+          ) : null}
+        </p>
       </div>
     </footer>
   );

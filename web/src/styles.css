@@ -1544,6 +1544,10 @@ p {
   text-align: right;
 }
 
+.site-footer__inner a {
+  text-decoration: underline;
+}
+
 /* Shared design-system primitives */
 
 .button {

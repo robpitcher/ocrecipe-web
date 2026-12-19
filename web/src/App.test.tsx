@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RecipeListItemClient } from "@ocrecipe/shared";
 import { App } from "./App.js";
@@ -100,7 +100,32 @@ function installFetch(
 
 describe("home experience", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it("links the abbreviated build commit to the full Git tree", async () => {
+    const commit = "a1b2c3d4e5f61234567890123456789012345678";
+    const repository = "https://github.com/example/recipe-fork";
+    vi.stubEnv("VITE_BUILD_COMMIT_SHA", commit);
+    vi.stubEnv("VITE_BUILD_REPOSITORY_URL", repository);
+    installFetch();
+    render(<App />);
+
+    const footer = within(screen.getByRole("contentinfo"));
+    expect(footer.getByRole("link", { name: "Build: a1b2c3d4e5f6" }))
+      .toHaveAttribute("href", `${repository}/tree/${commit}`);
+    await screen.findByLabelText("Session status: signed in as Local Test User");
+  });
+
+  it("omits the build label when no commit was provided", async () => {
+    vi.stubEnv("VITE_BUILD_COMMIT_SHA", undefined);
+    vi.stubEnv("VITE_BUILD_REPOSITORY_URL", "https://github.com/example/recipe-fork");
+    installFetch();
+    render(<App />);
+
+    expect(screen.getByRole("contentinfo")).not.toHaveTextContent("Build:");
+    await screen.findByLabelText("Session status: signed in as Local Test User");
   });
 
   it("keeps the shell useful while session and featured data are loading", () => {
