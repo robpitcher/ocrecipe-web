@@ -1,0 +1,14 @@
+# Repository configuration and agent instructions
+/.github/         @robpitcher
+/.copilot/        @robpitcher
+/.gitignore       @robpitcher
+/.gitattributes   @robpitcher
+/AGENTS.md        @robpitcher
+
+# Tests, helpers, and snapshots
+*.test.ts         @robpitcher
+*.test.tsx        @robpitcher
+*.test.mjs        @robpitcher
+/server/src/test/ @robpitcher
+/web/src/test/    @robpitcher
+/web/e2e/         @robpitcher
