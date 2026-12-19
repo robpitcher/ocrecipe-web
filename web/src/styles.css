@@ -168,7 +168,7 @@ p {
 }
 
 ::selection {
-  color: var(--text-strong);
+  color: var(--forest-950);
   background: var(--gold);
 }
 
@@ -313,8 +313,7 @@ p {
 }
 
 .github-link:hover {
-  color: var(--text-strong);
-  background: var(--action-secondary-hover);
+  background: rgb(255 255 255 / 12%);
 }
 
 .github-link svg {
@@ -327,7 +326,7 @@ p {
   align-items: center;
   min-width: 0;
   min-height: 2.75rem;
-  color: var(--text-secondary);
+  color: var(--text-inverse);
   gap: 0.65rem;
 }
 
@@ -336,7 +335,6 @@ p {
 }
 
 .session--required:hover .session__name {
-  color: var(--forest-950);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
@@ -417,11 +415,15 @@ p {
   place-items: center;
   border: 1px solid rgb(23 62 51 / 12%);
   border-radius: 50%;
-  color: var(--cream-50);
-  background: var(--forest-800);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.03em;
+}
+
+.session__avatar,
+.recipe-card__avatar {
+  color: var(--forest-950);
+  background: var(--gold);
 }
 
 .session__avatar svg {
@@ -1414,8 +1416,6 @@ p {
   height: 2.2rem;
   place-items: center;
   border-radius: 50%;
-  color: var(--cream-50);
-  background: var(--forest-700);
   font-size: 0.62rem;
   font-weight: 850;
   letter-spacing: 0.04em;
@@ -3942,11 +3942,6 @@ progress {
   font-size: 0.8rem;
 }
 
-.recipe-detail__creator .recipe-card__avatar {
-  color: var(--text-strong);
-  background: var(--gold);
-}
-
 .recipe-detail__actions {
   margin-top: 1.5rem;
 }
@@ -4528,7 +4523,6 @@ progress {
     --cream-100: #172627;
     --cream-200: #263d3b;
     --gold: #c7e66b;
-    --gold-pale: #52642d;
     --terracotta: #46b7ae;
     --terracotta-bright: #62c8bc;
     --control-line: #88aaa1;
@@ -4548,7 +4542,7 @@ progress {
     --border-subtle: rgb(218 241 231 / 16%);
     --border-strong: #789a91;
     --action-primary: #25827e;
-    --action-primary-hover: #31928d;
+    --action-primary-hover: var(--forest-700);
     --danger-action: #a84634;
     --danger-action-hover: #913523;
     --action-secondary-hover: #2a4241;
@@ -4815,6 +4809,10 @@ progress {
   backdrop-filter: none;
 }
 
+.site-header :focus-visible:not(.account-menu__panel *) {
+  --focus-ring: var(--gold);
+}
+
 .brand,
 .brand__wordmark,
 .primary-nav a,
@@ -4841,8 +4839,6 @@ progress {
 
 .session__avatar {
   border-color: rgb(255 255 255 / 18%);
-  color: var(--text-strong);
-  background: var(--gold);
 }
 
 .session--required .session__avatar,
@@ -4866,11 +4862,6 @@ progress {
 
 .site-header .button--primary:hover:not(:disabled) {
   filter: brightness(1.06);
-}
-
-.github-link:hover {
-  color: var(--text-strong);
-  background: rgb(255 255 255 / 12%);
 }
 
 .home-hero {
@@ -5080,8 +5071,6 @@ progress {
 
 .recipe-card__avatar {
   border-radius: var(--radius-sm);
-  color: var(--text-strong);
-  background: var(--gold);
 }
 
 .button {

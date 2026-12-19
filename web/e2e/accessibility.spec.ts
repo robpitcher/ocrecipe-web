@@ -717,6 +717,53 @@ for (const width of [320, 390]) {
   });
 }
 
+test("header focus and hovered sign-in text contrast with the teal header", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await installFixtures(page, { signedOut: true });
+  await page.goto("/");
+
+  const header = await page.locator(".site-header").evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  );
+  const brand = page.getByRole("link", { name: "OCRecipe home" });
+  await brand.focus();
+  await expectVisibleFocus(brand);
+  const ring = await brand.evaluate((element) => getComputedStyle(element).outlineColor);
+  expect.soft(contrastRatio(ring, header), "brand focus").toBeGreaterThanOrEqual(3);
+
+  const signIn = page.getByRole("link", { name: "Sign in to add and manage recipes" });
+  await signIn.hover();
+  const label = await signIn.locator(".session__name").evaluate(
+    (element) => getComputedStyle(element).color
+  );
+  expect(contrastRatio(label, header), "sign-in hover").toBeGreaterThanOrEqual(4.5);
+});
+
+test("dark mode keeps hovered actions and selected text readable", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await installFixtures(page);
+  await page.goto("/");
+  await expect(page.locator(".home-hero--member")).toBeVisible();
+
+  for (const name of ["Search", "Play demo"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await button.hover();
+    const colors = await button.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { foreground: style.color, background: style.backgroundColor };
+    });
+    expect.soft(contrastRatio(colors.foreground, colors.background), `${name} hover`)
+      .toBeGreaterThanOrEqual(4.5);
+  }
+
+  const selection = await page.locator("#home-heading").evaluate((element) => {
+    const style = getComputedStyle(element, "::selection");
+    return { foreground: style.color, background: style.backgroundColor };
+  });
+  expect(contrastRatio(selection.foreground, selection.background), "selected text")
+    .toBeGreaterThanOrEqual(4.5);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`core copy retains AA contrast in ${colorScheme}`, async ({
     page
@@ -727,6 +774,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(
       page.getByRole("heading", { level: 3, name: title })
     ).toBeVisible();
+    await page.locator(".github-link").hover();
 
     const ratios = await page.evaluate(() => {
       type Rgba = [number, number, number, number];
@@ -808,6 +856,27 @@ for (const colorScheme of ["light", "dark"] as const) {
       {
         label: "session label",
         selector: ".session__label",
+        threshold: 4.5
+      },
+      {
+        label: "account chevron",
+        selector: ".account-menu__summary",
+        pseudo: "::after",
+        threshold: 3
+      },
+      {
+        label: "hovered GitHub icon",
+        selector: ".github-link",
+        threshold: 3
+      },
+      {
+        label: "account initials",
+        selector: ".session__avatar",
+        threshold: 4.5
+      },
+      {
+        label: "recipe owner initials",
+        selector: ".recipe-card__avatar",
         threshold: 4.5
       },
       {

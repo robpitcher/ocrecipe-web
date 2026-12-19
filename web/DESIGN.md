@@ -189,9 +189,9 @@ purposeful pills.
 
 Primary buttons use teal with white text on light surfaces. The global Add
 action and home search use citrus with dark teal text. Secondary buttons use a
-raised surface and a visible outline; all controls retain a clear keyboard
-focus ring (`#176669` in light mode, citrus in dark mode) and touch-sized
-targets.
+raised surface and a visible outline. Keep targets touch-sized. Use a teal
+focus ring (`#176669`) on light surfaces, including the account dropdown,
+and citrus on the deep teal header and dark surfaces.
 
 ### Recipe Cards
 
